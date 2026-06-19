@@ -1,0 +1,292 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #app {
+    min-height: 620px;
+    background: #0d0a1a;
+    font-family: 'Noto Sans TC', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .stars { position:absolute; top:0;left:0;right:0;bottom:0; pointer-events:none; }
+  .star { position:absolute; background:#fff; border-radius:50%; animation:twinkle 3s infinite alternate; }
+  @keyframes twinkle { 0%{opacity:0.2} 100%{opacity:0.9} }
+  .screen { display:none; flex-direction:column; align-items:center; text-align:center; max-width:480px; width:100%; position:relative; z-index:10; animation:fadeIn 0.6s ease; }
+  .screen.active { display:flex; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .film-strip { display:flex; gap:6px; margin-bottom:1.5rem; }
+  .film-hole { width:10px;height:10px; border-radius:2px; background:#2a1f4a; border:1px solid #4a3a7a; }
+  .welcome-title-block { display:flex; flex-direction:column; align-items:center; margin-bottom:0.6rem; }
+  .title-line { font-family:'Noto Serif TC',serif; font-size:2.4rem; font-weight:700; color:#f5e6c8; line-height:1.3; text-align:center; text-shadow:0 0 40px rgba(245,200,100,0.3); display:block; width:100%; }
+  .subtitle { font-size:0.9rem; color:#7a6a9a; margin-bottom:2rem; letter-spacing:0.05em; }
+  .btn-yes { background:#f5c842; color:#0d0a1a; border:none; border-radius:50px; padding:18px 64px; font-size:1.4rem; font-weight:700; font-family:'Noto Serif TC',serif; cursor:pointer; transition:transform 0.15s; letter-spacing:0.05em; animation:pulse-yes 2s infinite; }
+  @keyframes pulse-yes { 0%,100%{box-shadow:0 0 20px rgba(245,200,66,0.4)} 50%{box-shadow:0 0 45px rgba(245,200,66,0.8)} }
+  .btn-yes:active { transform:scale(0.97); }
+  #welcome-content-box { position:relative; display:flex; flex-direction:column; align-items:center; width:100%; padding-bottom:56px; }
+  #btn-no-wrap { position:absolute; bottom:4px; left:50%; transform:translateX(-50%); z-index:20; }
+  .btn-no { background:rgba(90,60,140,0.18); color:#c0a0e8; border:1.5px solid #6a4a9a; border-radius:50px; padding:9px 28px; font-size:0.95rem; font-family:'Noto Sans TC',sans-serif; font-weight:500; cursor:pointer; letter-spacing:0.08em; white-space:nowrap; }
+  .section-title { font-family:'Noto Serif TC',serif; font-size:1.3rem; color:#f5e6c8; margin-bottom:1.5rem; font-weight:700; }
+  .calendar-wrap { background:#16103a; border:1px solid #2a1f4a; border-radius:16px; padding:1.25rem; width:100%; margin-bottom:1.5rem; }
+  .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+  .cal-nav { background:none; border:none; color:#a090c0; font-size:1.2rem; cursor:pointer; padding:4px 10px; border-radius:6px; }
+  .cal-nav:hover { color:#f5c842; }
+  .cal-month { font-family:'Noto Serif TC',serif; font-size:1rem; color:#f5e6c8; font-weight:700; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-day-name { font-size:0.7rem; color:#7a6a9a; text-align:center; padding:4px 0; }
+  .cal-day { text-align:center; padding:7px 4px; font-size:0.85rem; color:#c0b0e0; border-radius:8px; cursor:pointer; border:none; background:none; transition:background 0.15s,color 0.15s; }
+  .cal-day:hover:not(.empty):not(.past) { background:#2a1f4a; color:#f5e6c8; }
+  .cal-day.selected { background:#f5c842; color:#0d0a1a; font-weight:700; box-shadow:0 0 12px rgba(245,200,66,0.6); }
+  .cal-day.today { color:#f5c842; font-weight:500; }
+  .cal-day.empty, .cal-day.past { color:#3a2a5a; cursor:default; }
+  .time-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; width:100%; margin-bottom:1.2rem; }
+  .time-btn { background:#16103a; border:1px solid #2a1f4a; border-radius:10px; color:#c0b0e0; padding:10px 4px; font-size:0.8rem; cursor:pointer; font-family:'Noto Sans TC',sans-serif; transition:all 0.15s; }
+  .time-btn:hover { border-color:#f5c842; color:#f5c842; }
+  .time-btn.selected { background:#f5c842; color:#0d0a1a; border-color:#f5c842; font-weight:700; box-shadow:0 0 12px rgba(245,200,66,0.6); }
+  .selection-bar { width:100%; background:#16103a; border:1px solid #2a1f4a; border-radius:10px; padding:10px 16px; margin-bottom:1.2rem; font-size:0.82rem; color:#7a6a9a; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .selection-bar .sel-item { color:#f5c842; font-weight:500; }
+  .genre-wrap { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; margin-bottom:1.5rem; }
+  .genre-btn { background:#16103a; border:1px solid #2a1f4a; border-radius:10px; color:#c0b0e0; padding:14px 8px; font-size:0.82rem; cursor:pointer; font-family:'Noto Sans TC',sans-serif; transition:all 0.15s; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .genre-btn:hover { border-color:#f5c842; color:#f5e6c8; }
+  .genre-btn.selected { background:#2a1f4a; border-color:#f5c842; color:#f5c842; }
+  .genre-icon { font-size:1.4rem; }
+  .extra-input { width:100%; background:#16103a; border:1px solid #2a1f4a; border-radius:10px; color:#f5e6c8; padding:10px 14px; font-size:0.9rem; font-family:'Noto Sans TC',sans-serif; margin-bottom:1.5rem; outline:none; transition:border-color 0.15s; }
+  .extra-input:focus { border-color:#f5c842; }
+  .extra-input::placeholder { color:#4a3a6a; }
+  .btn-next { background:#f5c842; color:#0d0a1a; border:none; border-radius:50px; padding:14px 48px; font-size:1rem; font-weight:700; font-family:'Noto Serif TC',serif; cursor:pointer; transition:transform 0.15s,opacity 0.15s; letter-spacing:0.05em; }
+  .btn-next:hover { transform:scale(1.03); }
+  .btn-next:disabled { opacity:0.3; cursor:not-allowed; transform:none; }
+  .popcorn { font-size:3rem; margin-bottom:1.5rem; animation:bounce 1s infinite alternate; }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-8px)} }
+  .divider { width:60px; height:1px; background:#2a1f4a; margin:1.2rem auto; }
+
+  /* ── 最後一頁完全重排 ── */
+  #screen-final {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+  .final-heading {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #f5e6c8;
+    line-height: 1.6;
+    text-align: center;
+    width: 100%;
+    margin-bottom: 0;
+  }
+  /* 詳細資訊：每行用 table 讓 icon 跟文字對齊 */
+  .final-info {
+    width: 100%;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+  .final-info-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    line-height: 2;
+  }
+  .final-info-icon {
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .final-info-text {
+    font-size: 0.9rem;
+    color: #f5c842;
+    font-weight: 500;
+    text-align: left;
+  }
+  .final-sign {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.1rem;
+    color: #f5c842;
+    font-weight: 700;
+    text-align: center;
+    width: 100%;
+  }
+  .btn-again { background:transparent; color:#f5c842; border:1px solid #f5c842; border-radius:50px; padding:12px 36px; font-size:0.9rem; font-weight:500; font-family:'Noto Serif TC',serif; cursor:pointer; margin-top:1.5rem; transition:all 0.15s; letter-spacing:0.05em; }
+  .btn-again:hover { background:#f5c842; color:#0d0a1a; transform:scale(1.03); }
+</style>
+
+<div id="app">
+  <div class="stars" id="stars"></div>
+
+  <div class="screen active" id="screen-welcome">
+    <div class="film-strip">
+      <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+      <div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div>
+    </div>
+    <div id="welcome-content-box">
+      <div class="welcome-title-block">
+        <span class="title-line">您好</span>
+        <span class="title-line">想看電影嗎？</span>
+      </div>
+      <div class="subtitle">🎥 &nbsp;一個特別的邀請&nbsp; 🎥</div>
+      <button class="btn-yes" id="btn-yes">YES ✨</button>
+      <div id="btn-no-wrap">
+        <button class="btn-no" id="btn-no">NO 💔</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-calendar">
+    <div class="film-strip"><div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div></div>
+    <div class="section-title">📅 &nbsp;選擇日期</div>
+    <div class="calendar-wrap">
+      <div class="cal-header">
+        <button class="cal-nav" id="cal-prev">‹</button>
+        <div class="cal-month" id="cal-month-label"></div>
+        <button class="cal-nav" id="cal-next">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="section-title" style="margin-top:0.5rem;">🕐 &nbsp;選擇時間</div>
+    <div class="time-grid" id="time-grid"></div>
+    <div class="selection-bar" id="selection-bar">尚未選擇日期與時間</div>
+    <button class="btn-next" id="btn-to-genre" disabled>下一步 →</button>
+  </div>
+
+  <div class="screen" id="screen-genre">
+    <div class="film-strip"><div class="film-hole"></div><div class="film-hole"></div><div class="film-hole"></div></div>
+    <div class="section-title">🎬 &nbsp;想看什麼類型的電影？</div>
+    <div class="genre-wrap" id="genre-wrap"></div>
+    <input class="extra-input" id="genre-extra" placeholder="或者，你有其他想法嗎？（選填）" maxlength="60" />
+    <button class="btn-next" id="btn-to-final" disabled>送出邀請 ✉️</button>
+  </div>
+
+  <div class="screen" id="screen-final">
+    <div class="popcorn">🍿</div>
+    <div class="final-heading">您好，<br>已向 HBK 提出邀請。</div>
+    <div class="divider"></div>
+    <div class="final-info" id="final-info"></div>
+    <div class="divider"></div>
+    <div class="final-sign">請靜候佳音，阿姆</div>
+    <button class="btn-again" id="btn-again">我還要約 🎬</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  (function(){
+    const s=$('stars');
+    for(let i=0;i<60;i++){
+      const el=document.createElement('div');
+      el.className='star';
+      const sz=Math.random()*2+1;
+      el.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s;`;
+      s.appendChild(el);
+    }
+  })();
+
+  function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+  $('btn-yes').addEventListener('click',()=>showScreen('screen-calendar'));
+
+  const noWrap=$('btn-no-wrap'), noBtn=$('btn-no'), contentBox=$('welcome-content-box');
+  function resetNo(){noWrap.style.position='absolute';noWrap.style.bottom='4px';noWrap.style.left='50%';noWrap.style.top='auto';noWrap.style.transform='translateX(-50%)';}
+  resetNo();
+  function moveNo(){
+    const W=contentBox.offsetWidth, H=contentBox.offsetHeight;
+    const nW=noWrap.offsetWidth||80, nH=noWrap.offsetHeight||36;
+    const pad=16;
+    const x=Math.floor(Math.random()*Math.max(W-nW-pad*2,1))+pad;
+    const y=Math.floor(Math.random()*Math.max(H-nH-pad*2,1))+pad;
+    noWrap.style.transform='none';noWrap.style.left=x+'px';noWrap.style.top=y+'px';noWrap.style.bottom='auto';
+  }
+  noBtn.addEventListener('mouseenter',moveNo);
+  noBtn.addEventListener('touchstart',function(e){e.preventDefault();moveNo();},{passive:false});
+
+  const today=new Date();
+  let vY=today.getFullYear(),vM=today.getMonth(),selDate=null,selTime=null;
+  const MN=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  const DN=['日','一','二','三','四','五','六'];
+
+  function updateBar(){
+    const bar=$('selection-bar');
+    const ds=selDate?`<span class="sel-item">📅 ${selDate.y}年${MN[selDate.m]}${selDate.d}日</span>`:'';
+    const ts=selTime?`<span class="sel-item">🕐 ${selTime}</span>`:'';
+    bar.innerHTML=(ds||ts)?[ds,ts].filter(Boolean).join('<span style="color:#3a2a5a">｜</span>'):'尚未選擇日期與時間';
+  }
+
+  function renderCal(){
+    $('cal-month-label').textContent=`${vY} 年 ${MN[vM]}`;
+    const g=$('cal-grid');g.innerHTML='';
+    DN.forEach(d=>{const el=document.createElement('div');el.className='cal-day-name';el.textContent=d;g.appendChild(el);});
+    const fd=new Date(vY,vM,1).getDay(), dim=new Date(vY,vM+1,0).getDate();
+    for(let i=0;i<fd;i++){const el=document.createElement('button');el.className='cal-day empty';g.appendChild(el);}
+    for(let d=1;d<=dim;d++){
+      const el=document.createElement('button');el.className='cal-day';el.textContent=d;
+      const ip=new Date(vY,vM,d)<new Date(today.getFullYear(),today.getMonth(),today.getDate());
+      if(ip){el.classList.add('past');el.disabled=true;}
+      if(d===today.getDate()&&vM===today.getMonth()&&vY===today.getFullYear()) el.classList.add('today');
+      if(selDate&&selDate.y===vY&&selDate.m===vM&&selDate.d===d) el.classList.add('selected');
+      el.addEventListener('click',()=>{selDate={y:vY,m:vM,d};renderCal();updateBar();chk();});
+      g.appendChild(el);
+    }
+  }
+  $('cal-prev').addEventListener('click',()=>{vM--;if(vM<0){vM=11;vY--;}renderCal();});
+  $('cal-next').addEventListener('click',()=>{vM++;if(vM>11){vM=0;vY++;}renderCal();});
+
+  const times=['14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00'];
+  function renderTimes(){
+    const g=$('time-grid');g.innerHTML='';
+    times.forEach(t=>{const b=document.createElement('button');b.className='time-btn'+(selTime===t?' selected':'');b.textContent=t;b.addEventListener('click',()=>{selTime=t;renderTimes();updateBar();chk();});g.appendChild(b);});
+  }
+  function chk(){$('btn-to-genre').disabled=!(selDate&&selTime);}
+  renderCal();renderTimes();updateBar();
+  $('btn-to-genre').addEventListener('click',()=>showScreen('screen-genre'));
+
+  const genres=[{icon:'❤️',label:'愛情'},{icon:'😂',label:'喜劇'},{icon:'👻',label:'恐怖'},{icon:'🚀',label:'科幻'},{icon:'🎭',label:'劇情'},{icon:'🔫',label:'動作'},{icon:'🌏',label:'紀錄片'},{icon:'🔮',label:'奇幻'},{icon:'🎵',label:'音樂劇'}];
+  let sg=new Set();
+  function renderGenres(){
+    const w=$('genre-wrap');w.innerHTML='';
+    genres.forEach(g=>{
+      const b=document.createElement('button');b.className='genre-btn'+(sg.has(g.label)?' selected':'');
+      b.innerHTML=`<span class="genre-icon">${g.icon}</span><span>${g.label}</span>`;
+      b.addEventListener('click',()=>{if(sg.has(g.label))sg.delete(g.label);else sg.add(g.label);renderGenres();$('btn-to-final').disabled=sg.size===0&&!$('genre-extra').value.trim();});
+      w.appendChild(b);
+    });
+  }
+  renderGenres();
+  $('genre-extra').addEventListener('input',function(){$('btn-to-final').disabled=sg.size===0&&!this.value.trim();});
+
+  $('btn-to-final').addEventListener('click',()=>{
+    const m=selDate;
+    const dateStr=`${m.y}年${MN[m.m]}${m.d}日`;
+    const genreList=[...sg].join('、')||$('genre-extra').value.trim()||'（未指定）';
+    const extra=$('genre-extra').value.trim();
+
+    const rows=[
+      {icon:'📅', text: dateStr},
+      {icon:'🕐', text: selTime},
+      {icon:'🎬', text: genreList},
+    ];
+    if(extra && sg.size>0) rows.push({icon:'💭', text: extra});
+
+    const container=$('final-info');
+    container.innerHTML='';
+    rows.forEach(r=>{
+      const row=document.createElement('div');
+      row.className='final-info-row';
+      row.innerHTML=`<span class="final-info-icon">${r.icon}</span><span class="final-info-text">${r.text}</span>`;
+      container.appendChild(row);
+    });
+
+    showScreen('screen-final');
+  });
+
+  $('btn-again').addEventListener('click',()=>{
+    selDate=null;selTime=null;sg=new Set();$('genre-extra').value='';
+    resetNo();renderCal();renderTimes();updateBar();renderGenres();
+    $('btn-to-genre').disabled=true;$('btn-to-final').disabled=true;
+    showScreen('screen-welcome');
+  });
+})();
+</script>
